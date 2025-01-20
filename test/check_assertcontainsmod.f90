@@ -22,6 +22,8 @@ module check_assertcontainsmod
 
         call test("Assert Contains: H contains h")
         call assert_contains("H", "h")
+        call test("Assert Contains: H contains hH")
+        call assert_contains("H", "hH")
 
         call results()
     end subroutine

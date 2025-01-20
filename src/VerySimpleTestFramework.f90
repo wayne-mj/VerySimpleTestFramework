@@ -559,28 +559,37 @@ contains
     character(*), intent(in)  :: actual, expected
     type(error_msg_type)      :: error
     integer                   :: alength, elength, i
-    logical                   :: found
+    logical                   :: found, maxsize
 
     found = .false.
+    maxsize = .false.
     alength = len(actual)
     elength = len(expected)
 
     ! print *, alength, elength
+    if (elength .le. alength) then
+      do i=1, alength-elength+1
+        ! print *, i, actual, "*", actual(i:i+elength-1), "*",  expected, "*"
+        if (actual(i:i+elength-1) .eq. expected) then
+          found = .true.
+          exit
+        else 
+          found = .false.
+        end if
+      end do
+    else
+      found = .false.
+      maxsize = .true.
+    end if
 
-    do i=1, alength-elength+1
-      ! print *, i, actual, "*", actual(i:i+elength-1), "*",  expected, "*"
-      if (actual(i:i+elength-1) .eq. expected) then
-        found = .true.
-        exit
-      else 
-        found = .false.
-      end if
-    end do
-
-    if (.not. found) then
-      call build_error_body("Pattern not found", actual, expected, alength, elength, error)
+    if (maxsize) then
+      call build_error_body("Pattern exceeds length", actual, expected, alength, elength, error)
       call display_failed_message(error)
       failed = failed + 1
+    else if (.not. found) then
+      call build_error_body("Pattern not found", actual, expected, alength, elength, error)
+      call display_failed_message(error)
+      failed = failed + 1     
     else 
       call display_passmsg()
     end if

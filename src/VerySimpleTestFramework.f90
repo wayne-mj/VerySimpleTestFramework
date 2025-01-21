@@ -511,22 +511,30 @@ contains
   subroutine assert_equals_complex(actual, expected, tol)
     complex, intent(in)   :: actual, expected
     real, intent(in)      :: tol
-    type(error_msg_type)  :: error  
+    type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed = .false.
+
+    msg = ""
+    hasfailed = .false.
 
     if ((abs(real(actual) - real(expected)) .gt. tol) .and. (abs(aimag(actual)-aimag(expected)) .gt. tol)) then
-      call build_error_body("Complex Real and Imaginary Inequality", actual, expected, tol, error)
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Complex Real and Imaginary Inequality"
+      hasfailed = .true.
     else if (abs(real(actual) - real(expected)) .gt. tol) then
-      call build_error_body("Complex Real Inequality", actual, expected, tol, error)
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Complex Real Inequality"
+      hasfailed = .true.
     else if (abs(aimag(actual)-aimag(expected)) .gt. tol) then
-      call build_error_body("Complex Imaginary Inequality", actual, expected, tol, error)
+      msg = "Complex Imaginary Inequality"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       call display_failed_message(error)
-      failed = failed + 1
-    else
-      call display_passmsg()
+      failed = failed +1
+    else 
+      call display_passmsg
     end if
   end subroutine
 
@@ -689,18 +697,29 @@ contains
     complex               :: expected = (0.,0.)
     real                  :: tol = 0.
     type(error_msg_type)  :: error 
+    character(len=64)     :: msg
+    logical               :: hasfailed = .false.
 
-    if (real(actual) .ne. 0.) then
-      call build_error_body("Non zero", actual, expected, tol, error)
-      error%show_tol=.false.
-      call display_failed_message(error)
-      failed =  failed + 1
+    msg = ""
+    hasfailed = .false.
+
+    if ((real(actual) .ne. 0.) .and. (aimag(actual) .ne. 0 )) then
+      msg = "Real and Imaginary non zero"
+      hasfailed = .true.
+    else if (real(actual) .ne. 0.) then
+      msg = "Real non zero"
+      hasfailed = .true.
     else if(aimag(actual) .ne. 0.) then
-      call build_error_body("Non zero", actual, expected, tol, error)
+      msg = "Imaginary non zero"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       error%show_tol=.false.
       call display_failed_message(error)
       failed =  failed + 1
-    else
+    else 
       call display_passmsg()
     end if
   end subroutine
@@ -739,18 +758,29 @@ contains
   subroutine assert_not_zero_complex(actual)
     complex, intent(in)   :: actual
     type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
 
-    if (real(actual) .eq. 0.) then
-      call build_error_body("Zero", actual, (-1.,-1), 0., error)
-      error%show_tol=.false.
-      call display_failed_message(error)
-      failed =  failed + 1
+    msg = ""
+    hasfailed = .false.
+
+    if ((real(actual) .eq. 0.) .and. (aimag(actual) .eq. 0.)) then
+      msg = "Real and Imaginary are Zero"
+      hasfailed = .true.
+    else if (real(actual) .eq. 0.) then
+      msg = "Real is Zero"
+      hasfailed = .true.
     else if (aimag(actual) .eq. 0.) then
-      call build_error_body("Zero", actual, (-1.,-1), 0., error)
+      msg = "Imaginary is Zero"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, (-1.,-1), 0., error)
       error%show_tol=.false.
       call display_failed_message(error)
       failed =  failed + 1
-    else
+    else 
       call display_passmsg()
     end if
   end subroutine  
@@ -883,29 +913,39 @@ contains
   subroutine assert_is_less_than_complex(actual, expected)
     complex, intent(in)   :: actual, expected
     real                  :: tol = 0
-    type(error_msg_type)  :: error 
+    type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
 
-    if (real(actual) .gt. real(expected)) then
-      call build_error_body("Actual > Expected", actual, expected, tol, error)
-      error%show_tol=.false.
-      call display_failed_message(error)
-      failed = failed + 1
+    msg = ""
+    hasfailed = .false.
+
+    if ((real(actual) .gt. real(expected)) .and. (aimag(actual) .gt. aimag(expected))) then
+      msg = "Real and Imagined > Expected"
+      hasfailed = .true.
+    else if ((real(actual) .eq. real(expected)) .and. (aimag(actual) .eq. aimag(expected))) then
+      msg = "Real and Imagined = Expected"
+      hasfailed = .true.
+    else if (real(actual) .gt. real(expected)) then
+      msg = "Real Actual > Expected"
+      hasfailed = .true.
     else if (aimag(actual) .gt. aimag(expected)) then
-      call build_error_body("Actual > Expected", actual, expected, tol, error)
-      error%show_tol=.false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Imagined Actual > Expected"
+      hasfailed = .true.
     else if (real(actual) .eq. real(expected)) then
-      call build_error_body("Actual = Expected", actual, expected, tol, error)
-      error%show_tol=.false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Real Actual = Expected"
+      hasfailed = .true.
     else if (aimag(actual) .eq. aimag(expected)) then
-      call build_error_body("Actual = Expected", actual, expected, tol, error)
+      msg = "Imagined Actual = Expected"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       error%show_tol=.false.
       call display_failed_message(error)
       failed = failed + 1
-    else 
+    else      
       call display_passmsg()
     end if
   end subroutine
@@ -957,30 +997,39 @@ contains
     complex, intent(in)   :: actual, expected
     real                  :: tol = 0
     type(error_msg_type)  :: error 
+    character(len=64)     :: msg
+    logical               :: hasfailed
 
-    if (real(actual) .lt. real(expected)) then
-      call build_error_body("Actual < Expected", actual, expected, tol, error)
-      error%show_tol = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+    msg = ""
+    hasfailed = .false.
+
+    if ((real(actual) .lt. real(expected)) .and. (aimag(actual) .lt. aimag(expected))) then
+      msg = "Real and Imagined Actual < Expected"
+      hasfailed = .true.
+    else if ((real(actual) .eq. real(expected)) .and. (aimag(actual) .eq. aimag(expected))) then
+      msg = "Real and Imagined Actual = Expected"
+      hasfailed = .true.
+    else if (real(actual) .lt. real(expected)) then
+      msg = "Real Actual < Expected"
+      hasfailed = .true.
     else if (aimag(actual) .lt. aimag(expected)) then
-      call build_error_body("Actual < Expected", actual, expected, tol, error)
-      error%show_tol = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Imagined Actual < Expected"
+      hasfailed = .true.
     else if (real(actual) .eq. real(expected)) then
-      call build_error_body("Actual = Expected", actual, expected, tol, error)
-      error%show_tol = .false.
-      call display_failed_message(error)
-      failed = failed + 1
-      !failed = failed + 1
+      msg = "Real Actual = Expected"
+      hasfailed = .true.
     else if (aimag(actual) .eq. aimag(expected)) then
-      call build_error_body("Actual = Expected", actual, expected, tol, error)
+      msg = "Imagined Actual = Expected"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       error%show_tol = .false.
       call display_failed_message(error)
       failed = failed + 1
-    else 
-      call display_passmsg()
+    else
+      call display_passmsg() 
     end if
   end subroutine
 
@@ -1019,13 +1068,22 @@ contains
     complex, intent(in)   :: actual, expected
     real, intent(in)      :: tol
     type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
+
+    msg = ""
+    hasfailed = .false.
 
     if ((real(actual) .gt. real(expected)) .and. (abs(real(actual)-real(expected)) .gt. tol)) then
-      call build_error_body("Actual > or != Expected", actual, expected, tol, error)
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Actual > or != Expected"
+      hasfailed = .true.
     else if ((aimag(actual) .gt. aimag(expected)) .and. (abs(aimag(actual)-aimag(expected)) .gt. tol)) then
-      call build_error_body("Actual > or != Expected", actual, expected, tol, error)
+      msg = "Actual > or != Expected"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       call display_failed_message(error)
       failed = failed + 1
     else 
@@ -1066,15 +1124,22 @@ contains
     complex, intent(in)   :: actual, expected
     real, intent(in)      :: tol
     type(error_msg_type)  :: error 
+    character(len=64)     :: msg
+    logical               :: hasfailed
+
+    msg = ""
+    hasfailed = .false.
 
     if ((real(actual) .lt. real(expected)) .and. (abs(real(actual) - real(expected)) .gt. tol) ) then
-      !call display_failed("", actual, expected, tol)
-      call build_error_body("Actual < or != Expected", actual, expected, tol, error)
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Actual < or != Expected"
+      hasfailed = .true.
     else if ((aimag(actual) .lt. aimag(expected)) .and. (abs(aimag(actual) - aimag(expected)) .gt. tol) ) then
-      !call display_failed("", actual, expected, tol)
-      call build_error_body("Actual < or != Expected", actual, expected, tol, error)
+      msg = "Actual < or != Expected"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       call display_failed_message(error)
       failed = failed + 1
     else 
@@ -1135,27 +1200,34 @@ contains
     complex, intent(in)   :: actual
     complex               :: expected = (0.,0.)
     type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
 
-    if (real(actual) .eq. real(expected)) then
-      call build_error_body("Real Actual equals Zero", actual, expected, 0., error)
-      error%show_tol = .false.
-      error%show_exp = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+    msg = ""
+    hasfailed = .false.
+
+    if ((real(actual) .eq. real(expected)) .and. (aimag(actual) .eq. aimag(expected))) then
+      msg = "Real and Imagined equal Zero"
+      failed = .true.
+    else if ((real(actual) .lt. real(expected)) .and. (aimag(actual) .lt. aimag(expected))) then
+      msg = "Real and Imagined not positive"
+      failed = .true.
+    else if (real(actual) .eq. real(expected)) then
+      msg = "Real Actual equals Zero"
+      hasfailed = .true.
     else if (real(actual) .lt. real(expected)) then
-      call build_error_body("Real Actual not positive", actual, expected, 0., error)
-      error%show_tol = .false.
-      error%show_exp = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Real Actual not positive"
+      hasfailed = .true.
     else if (aimag(actual) .eq. aimag(expected)) then
-      call build_error_body("Imagine Actual equals Zero", actual, expected, 0., error)
-      error%show_tol = .false.
-      error%show_exp = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Imagine Actual equals Zero"
+      hasfailed = .true.
     else if (aimag(actual) .lt. aimag(expected)) then
-      call build_error_body("Imagine Actual not positive", actual, expected, 0., error)
+      msg = "Imagine Actual not positive"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, 0., error)
       error%show_tol = .false.
       error%show_exp = .false.
       call display_failed_message(error)
@@ -1218,27 +1290,34 @@ contains
     complex, intent(in)   :: actual
     complex               :: expected = (0.,0.)
     type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
 
-    if (real(actual) .eq. real(expected)) then
-      call build_error_body("Real Actual equals Zero", actual, expected, 0., error)
-      error%show_tol = .false.
-      error%show_exp = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+    msg = ""
+    hasfailed = .false.
+
+    if ((real(actual) .eq. real(expected)) .and. (aimag(actual) .eq. aimag(expected))) then
+      msg = "Real and Imagined equal Zero"
+      hasfailed = .true.
+    else if ((real(actual) .gt. real(expected)) .and. (aimag(actual) .gt. aimag(expected))) then
+      msg = "Real and Imagined not negative"
+      hasfailed = .true.
+    else if (real(actual) .eq. real(expected)) then
+      msg = "Real Actual equals Zero"
+      hasfailed = .true.
     else if (real(actual) .gt. real(expected)) then
-      call build_error_body("Real Actual not positive", actual, expected, 0., error)
-      error%show_tol = .false.
-      error%show_exp = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Real Actual not negative"
+      hasfailed = .true.
     else if (aimag(actual) .eq. aimag(expected)) then
-      call build_error_body("Imagine Actual equals Zero", actual, expected, 0., error)
-      error%show_tol = .false.
-      error%show_exp = .false.
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "Imagine Actual equals Zero"
+      hasfailed = .true.
     else if (aimag(actual) .gt. aimag(expected)) then
-      call build_error_body("Imagine Actual not positive", actual, expected, 0., error)
+      msg = "Imagine Actual not negative"
+      hasfailed = .true.    
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, 0., error)
       error%show_tol = .false.
       error%show_exp = .false.
       call display_failed_message(error)

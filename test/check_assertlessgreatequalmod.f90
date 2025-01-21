@@ -20,6 +20,20 @@ module check_assertlgemod
         call test("Assert Less Than: 2. < 2.")
         call assert_less_than(2., 2.)
 
+        call test ("Complex (1.,1. < 2.,2.)")
+        call assert_less_than((1.,1.), (2.,2.))
+
+        call test ("Complex (1.,1. < 1.,1.)")
+        call assert_less_than((1.,1.), (1.,1.))
+
+        call test ("Complex (2.,2. < 1.,1.)")
+        call assert_less_than((2.,2.), (1.,1.))
+
+        call test ("Complex (2.,1. < 3.,1.)")
+        call assert_less_than((2.,1.), (3.,1.))
+
+        call test ("Complex (2.,1. < 3.,2.)")
+        call assert_less_than((2.,1.), (3.,2.))
         ! **************************************
 
         call test("Assert Greater Than: 2 > 1")
@@ -33,6 +47,21 @@ module check_assertlgemod
 
         call test("Assert Greater Than: 2. > 2.")
         call assert_greater_than(2., 2.)
+
+        call test ("Complex (1.,1. > 2.,2.)")
+        call assert_greater_than((1.,1.), (2.,2.))
+
+        call test ("Complex (1.,1. > 1.,1.)")
+        call assert_greater_than((1.,1.), (1.,1.))
+
+        call test ("Complex (2.,2. > 1.,1.)")
+        call assert_greater_than((2.,2.), (1.,1.))
+
+        call test ("Complex (2.,1. > 3.,1.)")
+        call assert_greater_than((2.,1.), (3.,1.))
+
+        call test ("Complex (2.,1. > 3.,2.)")
+        call assert_greater_than((2.,1.), (3.,2.))
         
         ! **************************************
 

@@ -481,29 +481,49 @@ contains
   !> Test is an actual INTEGER is the expected INTEGER - no tolerance
   subroutine assert_equals_int(actual, expected, tol)
     integer, intent(in)   :: actual, expected, tol
-    type(error_msg_type)  :: error 
+    type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
+
+    msg = ""
+    hasfailed = .false.
 
     if (abs(actual - expected) .gt. tol ) then
-      call build_error_body("Integer Inequality", actual, expected, tol, error)
+      msg = "Integer actual not equal or within expected tolerance"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       call display_failed_message(error)
       failed = failed + 1
     else 
       call display_passmsg()
-    end if
+    end if      
   end subroutine
 
   !> Test is an actual REAL is the expected REAL are within a given tolerance
   subroutine assert_equals_real(actual, expected, tol)
     real, intent(in)      :: actual, expected, tol
     type(error_msg_type)  :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed
+
+    msg = ""
+    hasfailed = .false.
 
     if (abs(actual - expected) .gt. tol) then
-      call build_error_body("Real Inequality", actual, expected, tol, error)
+      msg = "Real actual not equal or within expected tolerance"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, tol, error)
       call display_failed_message(error)
       failed = failed + 1
     else 
       call display_passmsg()
-    end if
+    end if  
   end subroutine
 
   !> Test is an actual COMPLEX REAL/IMAGINE and expected COMPLEX REAL/IMAGINE 
@@ -543,20 +563,29 @@ contains
     character(*), intent(in)  :: actual, expected
     integer                   :: alength, elength
     type(error_msg_type)      :: error
+    character(len=64)     :: msg
+    logical               :: hasfailed = .false.
+
+    msg = ""
+    hasfailed = .false.
 
     alength = len(actual)
     elength = len(expected)
 
     if (alength .ne. elength) then
-      call build_error_body("String length mismatch", actual, expected, alength, elength, error)
-      call display_failed_message(error)
-      failed = failed + 1
+      msg = "String length mismatch"
+      hasfailed = .true.
     else if (actual .ne. expected) then
-      call build_error_body("String mismatch", actual, expected, alength, elength, error)
+      msg = "String mismatch"
+      hasfailed = .true.
+    end if
+
+    if (hasfailed) then
+      call build_error_body(trim(msg), actual, expected, alength, elength, error)
       call display_failed_message(error)
-      failed = failed + 1
-    else
-      call display_passmsg()
+      failed = failed +1
+    else 
+      call display_passmsg
     end if
   end subroutine
 

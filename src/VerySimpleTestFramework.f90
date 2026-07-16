@@ -37,12 +37,16 @@ module VerySimpleTestFramework
   character(len=16), parameter    :: TOLMSG     =                   SPC   // " Tolerance: "
   character(len=10), parameter    :: PASSMSG    =  "✓ PASSED"
 
+  !> Assertion fails
   integer, parameter  ::  AEIF  =   1       ! Assert Integer Fail
   integer, parameter  ::  AERF  =   2       !        Real
   integer, parameter  ::  AECF  =   3       !        Complex
   integer, parameter  ::  AELF  =   4       !        Logical
   integer, parameter  ::  AESF  =   5       !        String
   
+  !> Max Message Size to prevent string buffer overflow
+  integer, parameter  ::  MAX_MSG_SIZE = 256
+
   !> Tracking of failed and total tests
   integer :: failed               ! = 0
   integer :: total_tests          ! = 0
@@ -50,7 +54,8 @@ module VerySimpleTestFramework
   !> Variables for tracking the start and finish times and related time seeds.
   !integer(int64) :: start_time    ! = 0
   !integer(int64) :: finish_time   ! = 0
-  real            :: start_time, finish_time
+  !> Time measurement variables in seconds to be converted to milliseconds
+  real(real64)   :: start_time, finish_time
   integer(int64) :: c, c_r, cm
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -157,43 +162,63 @@ contains
   !> Prints a "banner" type message to denote that there a suite of tests
   !> This also initialises all the required variables prior to use
   subroutine suites(name)
-    character(*), intent(in) :: name
+    character(*), intent(in)  :: name
+    character(:), allocatable :: a_name
+    character(15), parameter  :: fmt_banner = '(A,A,A,A,A,A,A)'
 
-    print *, cr // lf // ccyan // "** Test Suite: ", name // " ** "// cclear !// cr // lf
+    !fmt_banner = '(A,A,A,A,A,A,A)'
+    a_name=sanitise_message(name)
+
+    !print *, cr // lf // ccyan // "** Test Suite: ", a_name // " ** "// cclear !// cr // lf
+    write (*, fmt_banner) cr, lf, ccyan, "** Test Suite: ", a_name, " ** ", cclear
     
     failed = 0
     total_tests = 0
     start_time = 0
     finish_time = 0
 
-    !call system_clock(c, c_r, cm)
-    !call system_clock(start_time)
     call cpu_time(start_time)
   end subroutine
 
   !> Used to signpost each of the tests
   subroutine test(name)
     character(*), intent(in) :: name
+    character(:), allocatable :: a_name
 
-    ! print *, "Running test: ", name
-    print *, cr // lf // cyellow // "Running test: " // name // cclear !// cr // lf
+    a_name = sanitise_message(name)
+
+    ! print *, cr // lf // cyellow // "Running test: " // name // cclear !// cr // lf
+    write (*, '(A,A,A,A,A,A)') cr,lf,cyellow, "Running test: ", a_name, cclear
     total_tests = total_tests + 1
   end subroutine
 
   !> Display the result of the tests after completion.
   subroutine results()
-    real :: total_time = 0.
+    !> Total time in milliseconds
+    real(real64) :: total_time = 0.
     
-    !call system_clock(finish_time)
     call cpu_time(finish_time)
-    !total_time = ((finish_time - start_time) / real(c_r))
     total_time = (finish_time - start_time) * 1000.
-    !print *, cr // lf // "Summary: ", total_tests, " tests, ", failed, " failed."
+
     print '("Summary: ", I10, " tests,", I10, " failed.")', total_tests, failed
-    !print *, cr // lf // "Total time in sec: ",total_time
-    print '("Total time in ms: ", F10.3)', total_time
-    !print '(F10.6)', total_time
+    print '("Total time in ms: ", F15.3)', total_time
   end subroutine
+
+  !> Function to sanitise messages
+  function sanitise_message(message) result(a_message)
+    character(*), intent(in)  :: message
+    character(:), allocatable :: a_message
+    integer                   :: msglength
+
+    msglength = len_trim(message)
+
+    if (msglength .gt. MAX_MSG_SIZE) then
+      allocate(character(MAX_MSG_SIZE) :: a_message)
+      a_message = message(1:MAX_MSG_SIZE)
+    else
+      a_message = message
+    end if
+  end function
   !>---------------------------------------------------------------------------------------------------<!
 
   !> Display the PASS message using string interpolation.
@@ -377,9 +402,14 @@ contains
 
     msglength = len_trim(msg)
 
+    !> Check for string buffer overflow
+    if (msglength .gt. MAX_MSG_SIZE) then
+      msglength = MAX_MSG_SIZE
+    end if
+
     if (msglength .gt. 0) then
       allocate(character(msglength) :: error%msg)
-      error%msg = msg
+      error%msg = msg(1:msglength)
       error%msglength = msglength
     end if    
   end function
